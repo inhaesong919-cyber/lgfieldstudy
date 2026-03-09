@@ -1,0 +1,763 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>LG전자 글로벌 혁신 필드 스터디 2026 가이드</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- React & ReactDOM CDN -->
+    <script src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
+    <script src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
+    <!-- Babel CDN for JSX -->
+    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+    <!-- Lucide Icons CDN -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@300;400;500;700;900&display=swap');
+        body {
+            font-family: 'Noto Sans KR', sans-serif;
+            background-color: #F8F9FA;
+        }
+        /* LG Brand Colors */
+        .lg-red { color: #C0004D; }
+        .bg-lg-red { background-color: #C0004D; }
+        .border-lg-red { border-color: #C0004D; }
+        
+        .animate-slide-down {
+            animation: slideDown 0.3s ease-out forwards;
+        }
+        @keyframes slideDown {
+            from { opacity: 0; transform: translateY(-10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        ::-webkit-scrollbar { width: 8px; }
+        ::-webkit-scrollbar-track { background: #f1f1f1; }
+        ::-webkit-scrollbar-thumb { background: #C0004D; border-radius: 10px; }
+        
+        /* High readability overrides for Executives */
+        .no-scrollbar::-webkit-scrollbar {
+            display: none;
+        }
+        .no-scrollbar {
+            -ms-overflow-style: none;
+            scrollbar-width: none;
+        }
+    </style>
+</head>
+<body>
+    <div id="root"></div>
+
+    <script type="text/babel">
+        const { useState, useEffect } = React;
+
+        // Custom Icon Component using Lucide
+        const Icon = ({ name, size = 24, className = "", style = {} }) => {
+            useEffect(() => {
+                if (window.lucide) {
+                    window.lucide.createIcons();
+                }
+            }, [name]);
+            return <i data-lucide={name} style={{ width: size, height: size, ...style }} className={className}></i>;
+        };
+
+        const App = () => {
+            const [activeTab, setActiveTab] = useState('tab1');
+            const [isMenuOpen, setIsMenuOpen] = useState(false);
+            const [completedMissions, setCompletedMissions] = useState({});
+            const [companyNotes, setCompanyNotes] = useState({});
+            const [expandedCompanies, setExpandedCompanies] = useState({});
+
+            const LG_RED = "#C0004D";
+            const LG_WARM_GRAY = "#737373";
+
+            // --- Data: Missions ---
+            const missions = [
+                { id: 1, company: "BYD", title: "수직 계열화와 원가 혁신", task: "차량 하부 섀시와 '블레이드 배터리' 절개 모형 관찰. 부품의 구조적 통합(Integration) 방식 확인.", insight: "부품 수 절감, 배터리-차체 통합(CTB) 기술의 제조상 이점.", location: "Shenzhen" },
+                { id: 2, company: "MIDEA", title: "M&A를 통한 사업 융합", task: "KUKA(로봇), GMCC(컴프레서), Clivet 기술이 기존 가전 및 신사업에 융합된 시너지 파악.", insight: "외부 기술의 내부 이식 속도 및 가전-로봇-솔루션 연결 고리.", location: "Foshan" },
+                { id: 3, company: "Tencent WeStart", title: "플랫폼 기반 생태계 전략", task: "자본과 데이터 플랫폼 기반의 외부 스타트업 협업 오픈 이노베이션 생태계 구조 파악.", insight: "내부 자본과 외부 혁신 모델 연결 전략 및 데이터 공유 범위.", location: "Nanshan, Shenzhen" },
+                { id: 4, company: "NIO", title: "서비스로서의 모빌리티(MaaS)", task: "NIO Power Swap Station에서 로봇의 배터리 자동 분리/결합 동작(3분) 정밀 관찰.", insight: "배터리 교체 정밀도, 로봇 가동 속도, 고객 대기 시간의 가치.", location: "Shenzhen" },
+                { id: 5, company: "Baidu Apollo Go", title: "자율주행 센서 통합", task: "로보택시 탑승/전시 차량 확인. LiDAR, 카메라 등 수많은 센서의 외관 및 구조 통합 방식 관찰.", insight: "센서 노출 최소화 전략, 차량 하드웨어와 자율주행 유닛의 일체화.", location: "Shenzhen" },
+                { id: 6, company: "화창베이", title: "초고속 제조 생태계 체험", task: "혁신 아이템 3개 발굴(스펙/가격) 및 주요 부품 3종의 상점별 비교표 작성.", insight: "선전 특유의 부품 조달 리드타임과 하드웨어 혁신 속도.", location: "Futian, Shenzhen" },
+                { id: 7, company: "Future Era", title: "로봇 서비스의 표준화", task: "로봇 서비스 3종 체험 후 '사람보다 나은 점'과 '불편한 점' 도출.", insight: "가전 유통의 미래와 서비스 로봇의 완성도 판단 기준.", location: "Longgang, Shenzhen" },
+                { id: 8, company: "중청로봇", title: "휴머노이드 제조 현장 투입", task: "휴머노이드 시연 관찰 후 LGE 제조 라인/물류 현장 대체 가능 공정 1개 지정.", insight: "보행/균형 제어 수준 및 실제 작업 투입 가능성.", location: "Nanshan, Shenzhen" }
+            ];
+
+            // --- Data: Companies ---
+            const companies = [
+                { name: "BYD (비야디)", key: "BYD", tags: ["EV", "Battery", "Vertical Integration"], founded: "1995년", business: "전기차, 2차 전지, 태양광, 철도", desc: "배터리 제조사에서 글로벌 EV 판매 1위 기업으로 전환한 수직 계열화의 상징.", points: ["배터리-완성차 동시 생산 유일 기업", "블레이드 배터리의 압도적 가격 경쟁력", "부품의 구조적 통합을 통한 원가 절감", "덴자/양왕 등 프리미엄 라인업 확장"] },
+                { name: "MIDEA (메이디 그룹)", key: "MIDEA", tags: ["Smart Home", "Robotics", "M&A"], founded: "1968년", business: "가전, 로봇 및 자동화, 스마트 물류", desc: "공격적인 M&A(KUKA 등)를 통해 가전 기업에서 로봇/자동화 솔루션 기업으로 진화.", points: ["독일 KUKA 인수를 통한 제조 자동화 고도화", "Midea Industrial Internet 기반 디지털 전환", "가전 핵심 부품(GMCC 등)의 글로벌 공급망", "AI 연구 센터(심천) 기반 스마트 가전 고도화"] },
+                { name: "Lenovo (레노버)", key: "Lenovo", tags: ["PC", "Smart Factory", "Supply Chain"], founded: "1984년", business: "PC, 모바일, 서버, 스마트 디바이스", desc: "세계 PC 시장 1위이자 IoT·AI 기반의 실시간 생산 모니터링 시스템을 갖춘 제조 혁신 기업.", points: ["IoT·AI 기반 전 공정 데이터화 및 실시간 모니터링", "R&D-생산 통합으로 리드타임 최소화", "다품종 소량 생산이 가능한 유연 생산 체계", "ESG 기준을 반영한 친환경 글로벌 제조 모델"] },
+                { name: "Future Era (미래시대)", key: "Future Era", tags: ["Robot 6S", "Platform", "Retail"], founded: "2025년 7월 오픈", business: "로봇 전주기 서비스, 리스, 맞춤형 제작", desc: "세계 최초 로봇 기반 '6S' 모델을 도입하여 로봇 대중화를 이끄는 서비스 플랫폼.", points: ["판매·부품·서비스·조사에 임대(Lease)와 맞춤형(Customized) 결합", "50개 이상 로봇 기업의 생태계 통합 전시", "가전 유통의 미래와 서비스 표준 재정의", "휴머노이드부터 서비스 로봇까지 실제 시나리오 체험"] },
+                { name: "중청로봇 (EnginAI)", key: "중청로봇", tags: ["Humanoid", "AI Control", "Startup"], founded: "2023년", business: "휴머노이드 로봇, 산업용 로봇 제어 SW", desc: "창업 초기 단계의 차세대 로봇 기술 스타트업으로 초고속 실행 중심의 R&D 조직.", points: ["전신 보행 및 균형 제어 핵심 기술 자체 개발", "실제 작업/서비스 투입을 목표로 한 실용적 설계", "중국 로봇 산업 내 고밀도 인재 중심 R&D", "제조/물류 현장의 자동화 확장 가능성 제시"] },
+                { name: "Tencent WeStart", key: "Tencent WeStart", tags: ["Incubator", "Big Data", "Platform"], founded: "2011년 플랫폼 런칭", business: "스타트업 인큐베이션, 엑셀러레이팅", desc: "빅테크 기업이 자본과 데이터를 기반으로 혁신 스타트업을 육성하는 오픈 이노베이션 플랫폼.", points: ["플랫폼 + 파트너 + 스타트업 협업 생태계", "투자/M&A 이전 단계의 혁신 기술 선점 방식", "스타트업 대상 공간·멘토링·네트워크 제공", "내부 자산의 외부 공유를 통한 시너지 창출"] },
+                { name: "NIO (니오)", key: "NIO", tags: ["Premium EV", "Battery Swap", "Service"], founded: "2014년", business: "프리미엄 전기차, 에너지 서비스", desc: "단순 전기차 판매를 넘어 배터리 스왑 스테이션 등 고유의 서비스 생태계를 구축한 브랜드.", points: ["3분 이내 완료되는 자동 배터리 교체(Swap) 기술", "NIO House 기반의 브랜드 문화 및 커뮤니티 플랫폼", "5D 시승 체험 등 압도적 사용자 경험(UX) 전략", "서비스로서의 모빌리티(MaaS) 비즈니스 모델"] },
+                { name: "Viewer Technology", key: "Viewer Technology", tags: ["Agri-Robot", "AI Platform", "Innovation"], founded: "2021년", business: "지능형 농업 로봇, AI 감지 플랫폼", desc: "칭화대 출신들이 설립한 스타트업으로 전통 농업을 로봇 기술로 혁신하는 사례.", points: ["난이도 높은 노지 농업 공정(제초 등) 자동화", "실제 농지에서 5~8% 수확량 증대 입증", "스마트 제조 기술의 1차 산업 이식 성공", "고신기술기업 인증 및 고속 성장 모델"] },
+                { name: "Baidu Apollo Go (바이두)", key: "Baidu Apollo Go", tags: ["Autonomous", "AI", "Robotaxi"], founded: "2017년 (Apollo 플랫폼)", business: "자율주행, AI 클라우드, 검색 서비스", desc: "중국 최대 검색 엔진에서 자율주행 선두주자로 진화한 글로벌 AI 테크 기업.", points: ["세계 최대 규모의 로보택시 서비스 운영", "L4급 자율주행 기술력 및 방대한 주행 데이터", "차량-도로 협력 시스템(V2X) 인프라 구축", "자체 칩 개발을 통한 AI 연산 성능 최적화"] },
+                { name: "화창베이 (Huaqiangbei)", key: "화창베이", tags: ["Hardware", "Supply Chain", "Shenzhen"], founded: "1980년대 형성", business: "전자 부품 유통, 하드웨어 스타트업 생태계", desc: "세계 최대의 전자 상가이자 중국 하드웨어 혁신의 심장부.", points: ["글로벌 전자 부품의 90%가 이곳을 거침", "초고속 프로토타이핑이 가능한 제조 인프라", "산자이(Shanzhai) 문화에서 독자 혁신으로 진화", "하드웨어 오픈 이노베이션의 성지"] }
+            ];
+
+            const combinedData = companies.map(company => {
+                const mission = missions.find(m => m.company === company.key);
+                return { ...company, mission };
+            });
+
+            const toggleMission = (e, id) => {
+                e.stopPropagation();
+                setCompletedMissions(prev => ({ ...prev, [id]: !prev[id] }));
+            };
+
+            const toggleExpand = (key) => {
+                setExpandedCompanies(prev => ({ ...prev, [key]: !prev[key] }));
+            };
+
+            const updateNote = (key, type, value) => {
+                setCompanyNotes(prev => ({
+                    ...prev,
+                    [key]: {
+                        ...(prev[key] || { quickWin: '', structural: '' }),
+                        [type]: value
+                    }
+                }));
+            };
+
+            const missionCompletionRate = Math.round((Object.values(completedMissions).filter(v => v).length / missions.length) * 100);
+
+            return (
+                <div className="flex flex-col min-h-screen pb-24 selection:bg-red-100">
+                    {/* Header */}
+                    <header className="bg-white border-b-4 border-[#C0004D] px-6 py-6 flex justify-between items-center sticky top-0 z-50 shadow-md">
+                        <div className="flex items-center gap-5">
+                            <div className="w-14 h-14 bg-[#C0004D] rounded-full flex items-center justify-center text-white font-black text-2xl shadow-lg">LG</div>
+                            <div>
+                                <h1 className="font-black text-2xl md:text-3xl tracking-tight text-gray-900 leading-none">LG전자 글로벌 혁신 필드 스터디 2026 가이드</h1>
+                                <p className="text-sm text-[#737373] mt-2 font-bold uppercase tracking-[0.2em]">Global Innovation & Insights</p>
+                            </div>
+                        </div>
+                        <button onClick={() => setIsMenuOpen(!isMenuOpen)} className="p-3 hover:bg-gray-100 rounded-full transition-colors">
+                            <Icon name="menu" size={36} className="text-gray-800" />
+                        </button>
+                    </header>
+
+                    {/* Navigation Tabs */}
+                    <div className="bg-white border-b border-gray-200 sticky top-[108px] md:top-[116px] z-40">
+                        <div className="max-w-5xl mx-auto flex overflow-x-auto no-scrollbar">
+                            <button 
+                                onClick={() => setActiveTab('tab1')}
+                                className={`flex-1 py-6 px-4 text-center whitespace-nowrap font-black text-xl transition-all border-b-4 ${activeTab === 'tab1' ? 'border-[#C0004D] text-[#C0004D]' : 'border-transparent text-gray-400 hover:text-gray-600'}`}
+                            >
+                                1) 방문 기업정보 & 미션
+                            </button>
+                            <button 
+                                onClick={() => setActiveTab('tab2')}
+                                className={`flex-1 py-6 px-4 text-center whitespace-nowrap font-black text-xl transition-all border-b-4 ${activeTab === 'tab2' ? 'border-[#C0004D] text-[#C0004D]' : 'border-transparent text-gray-400 hover:text-gray-600'}`}
+                            >
+                                2) 2025 기이수자 제출과제
+                            </button>
+                            <button 
+                                onClick={() => setActiveTab('tab3')}
+                                className={`flex-1 py-6 px-4 text-center whitespace-nowrap font-black text-xl transition-all border-b-4 ${activeTab === 'tab3' ? 'border-[#C0004D] text-[#C0004D]' : 'border-transparent text-gray-400 hover:text-gray-600'}`}
+                            >
+                                3) 심천 날씨 및 출장 준비
+                            </button>
+                        </div>
+                    </div>
+
+                    <main className="max-w-5xl mx-auto w-full p-6 md:p-10 space-y-12">
+                        {activeTab === 'tab1' && (
+                            <div className="animate-slide-down">
+                                {/* Progress Dashboard */}
+                                <section className="bg-gradient-to-br from-[#262626] to-[#404040] rounded-[3rem] p-12 text-white relative overflow-hidden shadow-2xl">
+                                    <div className="relative z-10">
+                                        <div className="inline-flex items-center gap-3 bg-[#C0004D] px-6 py-2.5 rounded-full mb-10 shadow-lg">
+                                            <Icon name="zap" size={20} className="text-white fill-white" />
+                                            <span className="text-sm font-black uppercase tracking-widest">Insight Progress</span>
+                                        </div>
+                                        <h2 className="text-4xl md:text-6xl font-black mb-12 leading-tight tracking-tight">
+                                            글로벌 혁신 필드 스터디<br/>
+                                            <span className="text-[#C0004D]">통합 리포트 대시보드</span>
+                                        </h2>
+                                        
+                                        <div className="flex flex-wrap gap-8 mb-12">
+                                            <div className="bg-white/10 backdrop-blur-md border border-white/20 rounded-[2rem] p-8 min-w-[200px]">
+                                                <p className="text-white/60 text-sm font-bold uppercase mb-4 tracking-widest">달성도</p>
+                                                <p className="text-6xl font-black text-[#C0004D]">{missionCompletionRate}%</p>
+                                            </div>
+                                            <div className="bg-white/10 backdrop-blur-md border border-white/20 rounded-[2rem] p-8 min-w-[200px]">
+                                                <p className="text-white/60 text-sm font-bold uppercase mb-4 tracking-widest">수행 미션</p>
+                                                <p className="text-6xl font-black">{Object.values(completedMissions).filter(v => v).length} <span className="text-2xl font-bold text-white/40">/ {missions.length}</span></p>
+                                            </div>
+                                        </div>
+
+                                        <div className="w-full bg-white/20 h-8 rounded-full overflow-hidden p-2 border border-white/10">
+                                            <div 
+                                                className="bg-[#C0004D] h-full rounded-full transition-all duration-1000 ease-out shadow-[0_0_25px_rgba(192,0,77,0.6)]" 
+                                                style={{ width: `${missionCompletionRate}%` }}
+                                            />
+                                        </div>
+                                    </div>
+                                    <div className="absolute -right-24 -bottom-24 opacity-[0.05] pointer-events-none">
+                                        <Icon name="factory" size={450} />
+                                    </div>
+                                </section>
+
+                                {/* Company Accordion List */}
+                                <div className="space-y-10 mt-20">
+                                    <div className="flex items-center justify-between px-4">
+                                        <div className="flex items-center gap-6">
+                                            <div className="w-3 h-12 bg-[#C0004D] rounded-full"></div>
+                                            <h3 className="text-4xl font-black tracking-tight text-gray-900">핵심 기업별 현장 리포트</h3>
+                                        </div>
+                                    </div>
+
+                                    {combinedData.map((data, idx) => (
+                                        <div key={idx} className="bg-white rounded-[3rem] shadow-xl border border-gray-100 overflow-hidden transition-all duration-300">
+                                            <div 
+                                                onClick={() => toggleExpand(data.key)}
+                                                className={`p-10 md:p-12 cursor-pointer flex flex-col md:flex-row md:items-center justify-between gap-10 transition-colors ${expandedCompanies[data.key] ? 'bg-gray-50' : 'bg-white hover:bg-gray-50/50'}`}
+                                            >
+                                                <div className="flex-1">
+                                                    <div className="flex flex-wrap gap-4 mb-5">
+                                                        {data.tags.map(t => (
+                                                            <span key={t} className="text-sm font-black bg-gray-100 px-4 py-2 rounded-xl text-[#737373] uppercase tracking-wider">{t}</span>
+                                                        ))}
+                                                        {data.mission && completedMissions[data.mission.id] && (
+                                                            <span className="text-sm font-black bg-[#C0004D]/10 text-[#C0004D] px-4 py-2 rounded-xl uppercase tracking-wider flex items-center gap-2">
+                                                                <Icon name="check-circle" size={16} /> Mission Done
+                                                            </span>
+                                                        )}
+                                                    </div>
+                                                    <h4 className="text-4xl md:text-5xl font-black text-gray-900 flex items-center gap-6">
+                                                        {data.name}
+                                                        {expandedCompanies[data.key] ? <Icon name="chevron-up" className="text-[#C0004D]" size={40} /> : <Icon name="chevron-down" className="text-gray-300" size={40} />}
+                                                    </h4>
+                                                    {!expandedCompanies[data.key] && (
+                                                        <p className="text-gray-500 font-bold mt-6 text-xl italic leading-relaxed">"{data.desc}"</p>
+                                                    )}
+                                                </div>
+
+                                                <div className="flex items-center gap-6">
+                                                    {data.mission && (
+                                                        <button 
+                                                            onClick={(e) => toggleMission(e, data.mission.id)}
+                                                            className={`flex items-center justify-center gap-3 px-10 py-5 rounded-[2rem] font-black text-lg transition-all shadow-lg active:scale-95 ${completedMissions[data.mission.id] ? 'bg-[#C0004D] text-white' : 'bg-gray-100 text-gray-400 hover:bg-gray-200'}`}
+                                                        >
+                                                            <Icon name="check-circle" size={24} />
+                                                            {completedMissions[data.mission.id] ? '완료' : '미션 체크'}
+                                                        </button>
+                                                    )}
+                                                </div>
+                                            </div>
+
+                                            {expandedCompanies[data.key] && (
+                                                <div className="p-10 md:p-16 space-y-16 border-t border-gray-100 animate-slide-down">
+                                                    {/* Overview */}
+                                                    <div className="bg-[#C0004D]/5 border-l-[8px] border-[#C0004D] p-10 rounded-r-[3rem]">
+                                                        <p className="text-gray-800 font-black text-3xl leading-relaxed mb-10 italic">"{data.desc}"</p>
+                                                        <div className="grid grid-cols-1 md:grid-cols-2 gap-10">
+                                                            <div className="bg-white/60 p-6 rounded-2xl shadow-sm">
+                                                                <p className="text-[#737373] text-sm font-black mb-3 uppercase tracking-widest">설립연도</p>
+                                                                <p className="text-2xl font-black text-gray-900">{data.founded}</p>
+                                                            </div>
+                                                            <div className="bg-white/60 p-6 rounded-2xl shadow-sm">
+                                                                <p className="text-[#737373] text-sm font-black mb-3 uppercase tracking-widest">핵심 사업분야</p>
+                                                                <p className="text-2xl font-black text-gray-900 leading-snug">{data.business}</p>
+                                                            </div>
+                                                        </div>
+                                                    </div>
+
+                                                    {/* Insights */}
+                                                    <section>
+                                                        <h5 className="text-lg font-black text-[#C0004D] mb-10 uppercase tracking-[0.3em] flex items-center gap-5">
+                                                            <Icon name="target" size={32} className="fill-[#C0004D]/10" /> Enterprise Insight Reference
+                                                        </h5>
+                                                        <div className="grid grid-cols-1 gap-6">
+                                                            {data.points.map((p, i) => (
+                                                                <div key={i} className="flex gap-6 items-start bg-gray-50 p-8 rounded-[2rem] border border-gray-100 hover:bg-white hover:shadow-xl transition-all">
+                                                                    <div className="w-4 h-4 bg-[#C0004D] rounded-full shrink-0 mt-3 shadow-sm"></div>
+                                                                    <p className="text-2xl font-bold text-gray-800 leading-relaxed tracking-tight">{p}</p>
+                                                                </div>
+                                                            ))}
+                                                        </div>
+                                                    </section>
+
+                                                    {/* Mission Card */}
+                                                    {data.mission && (
+                                                        <section className={`rounded-[3rem] p-12 border-4 shadow-2xl transition-all duration-500 ${completedMissions[data.mission.id] ? 'bg-red-50/50 border-[#C0004D]/30' : 'bg-white border-gray-100'}`}>
+                                                            <div className="flex justify-between items-center mb-10">
+                                                                <div className="flex items-center gap-5">
+                                                                    <div className={`p-4 rounded-3xl shadow-lg ${completedMissions[data.mission.id] ? 'bg-[#C0004D] text-white' : 'bg-gray-100 text-gray-500'}`}>
+                                                                        <Icon name="clipboard-list" size={36} />
+                                                                    </div>
+                                                                    <h5 className="text-xl font-black text-gray-900 uppercase tracking-widest">실전 필드 미션</h5>
+                                                                </div>
+                                                                <div className="flex items-center gap-3 text-lg font-black text-[#737373] bg-white px-6 py-3 rounded-full border border-gray-100 shadow-sm">
+                                                                    <Icon name="map-pin" size={24} className="text-[#C0004D]" /> {data.mission.location}
+                                                                </div>
+                                                            </div>
+                                                            
+                                                            <div className="bg-white p-10 rounded-[2.5rem] border border-gray-100 shadow-xl mb-10">
+                                                                <p className="text-3xl font-black leading-relaxed text-gray-900">
+                                                                    <span className="text-[#C0004D] block text-sm mb-4 font-black uppercase tracking-widest opacity-70">Mission Task:</span> 
+                                                                    {data.mission.task}
+                                                                </p>
+                                                            </div>
+                                                            
+                                                            <div className="flex gap-6 items-start px-10 py-10 bg-amber-50 rounded-[2.5rem] border-2 border-amber-100">
+                                                                <Icon name="lightbulb" size={48} className="text-amber-500 shrink-0 fill-amber-500/20" />
+                                                                <div>
+                                                                    <p className="text-sm font-black text-amber-700 uppercase mb-3 tracking-widest opacity-80">Observation Point</p>
+                                                                    <p className="text-2xl font-bold text-gray-700 leading-relaxed italic">
+                                                                        {data.mission.insight}
+                                                                    </p>
+                                                                </div>
+                                                            </div>
+                                                        </section>
+                                                    )}
+
+                                                    {/* Field Notes */}
+                                                    <section className="pt-16 border-t-4 border-gray-50">
+                                                        <div className="flex flex-col md:flex-row md:items-center justify-between gap-8 mb-12">
+                                                            <h5 className="text-xl font-black text-gray-900 uppercase tracking-widest flex items-center gap-5">
+                                                                <Icon name="pen-tool" size={32} className="text-[#737373]" /> Field Observations & Notes
+                                                            </h5>
+                                                            <button className="flex items-center justify-center gap-4 px-10 py-6 bg-gray-900 text-white rounded-3xl text-lg font-black shadow-2xl hover:bg-black transition-all active:scale-95">
+                                                                <Icon name="camera" size={28} /> 사진 촬영 및 업로드
+                                                            </button>
+                                                        </div>
+                                                        
+                                                        <div className="grid grid-cols-1 gap-12">
+                                                            <div className="space-y-6">
+                                                                <label className="text-lg font-black text-[#C0004D] uppercase tracking-widest block ml-4">
+                                                                    Quick-Win 과제 <span className="text-gray-400 font-bold ml-4">(즉시 적용 과제)</span>
+                                                                </label>
+                                                                <textarea 
+                                                                    value={companyNotes[data.key]?.quickWin || ''}
+                                                                    onChange={(e) => updateNote(data.key, 'quickWin', e.target.value)}
+                                                                    className="w-full h-56 p-10 bg-white border-4 border-gray-100 rounded-[3rem] focus:ring-8 focus:ring-[#C0004D]/5 focus:border-[#C0004D] outline-none text-2xl font-bold placeholder:text-gray-200 leading-relaxed shadow-inner resize-none transition-all"
+                                                                    placeholder="현장에서 느낀 즉각적인 실행 방안 기록..."
+                                                                />
+                                                            </div>
+
+                                                            <div className="space-y-6">
+                                                                <label className="text-lg font-black text-gray-700 uppercase tracking-widest block ml-4">
+                                                                    Structural Change <span className="text-gray-400 font-bold ml-4">(중장기 전략 과제)</span>
+                                                                </label>
+                                                                <textarea 
+                                                                    value={companyNotes[data.key]?.structural || ''}
+                                                                    onChange={(e) => updateNote(data.key, 'structural', e.target.value)}
+                                                                    className="w-full h-56 p-10 bg-white border-4 border-gray-100 rounded-[3rem] focus:ring-8 focus:ring-gray-100 focus:border-gray-400 outline-none text-2xl font-bold placeholder:text-gray-200 leading-relaxed shadow-inner resize-none transition-all"
+                                                                    placeholder="비즈니스 모델 변화에 대한 통찰 기록..."
+                                                                />
+                                                            </div>
+                                                        </div>
+                                                    </section>
+                                                    
+                                                    <button 
+                                                        onClick={() => toggleExpand(data.key)}
+                                                        className="w-full py-8 bg-gray-50 hover:bg-gray-100 text-[#737373] rounded-[2.5rem] font-black text-sm tracking-[0.4em] uppercase flex items-center justify-center gap-4 border-2 border-gray-100 transition-colors"
+                                                    >
+                                                        <Icon name="chevron-up" size={24} /> 상세 정보 접기
+                                                    </button>
+                                                </div>
+                                            )}
+                                        </div>
+                                    ))}
+                                </div>
+                            </div>
+                        )}
+
+                        {activeTab === 'tab2' && (
+                            /* Tab 2 Contents */
+                            <div className="animate-slide-down space-y-24">
+                                <section className="bg-white rounded-[4rem] p-16 shadow-2xl border border-gray-100 overflow-hidden relative">
+                                    <div className="relative z-10">
+                                        <h1 className="text-5xl md:text-6xl font-black mb-10 leading-tight">
+                                            2025 글로벌 혁신 필드 스터디<br />
+                                            <span className="text-[#C0004D] text-6xl md:text-8xl">핵심 인사이트 보고서</span>
+                                        </h1>
+                                        <p className="text-gray-600 text-3xl mb-12 leading-relaxed font-medium">
+                                            본 자료는 2025년 심천 탐방을 다녀온 임원 10인의 최종 과제 결과물을 유형별로 재구성한 것입니다. 
+                                            2026년 탐방 대상자께서는 선배들의 시각을 통해 자신만의 탐방 가설을 수립하시기 바랍니다.
+                                        </p>
+                                        <div className="flex flex-wrap gap-8">
+                                            <span className="flex items-center px-10 py-5 bg-gray-50 rounded-[2rem] text-xl font-black text-gray-700 shadow-sm">
+                                                <Icon name="clipboard-list" size={32} className="mr-4 text-[#C0004D]" />
+                                                임원 10인 최종 보고서 기반
+                                            </span>
+                                            <span className="flex items-center px-10 py-5 bg-gray-50 rounded-[2rem] text-xl font-black text-gray-700 shadow-sm">
+                                                <Icon name="trending-up" size={32} className="mr-4 text-[#C0004D]" />
+                                                2026 탐방 가이드
+                                            </span>
+                                        </div>
+                                    </div>
+                                    <div className="absolute top-0 right-0 w-80 h-80 bg-[#C0004D]/5 rounded-full -translate-y-1/2 translate-x-1/2"></div>
+                                </section>
+
+                                {/* Insight Sections mirroring the provided tab2 design but matching global Red/Gray theme */}
+                                <section className="space-y-12">
+                                    <div className="flex items-center mb-16">
+                                        <span className="w-16 h-16 bg-[#C0004D] text-white rounded-[1.5rem] flex items-center justify-center font-black text-3xl mr-8 shadow-xl">1</span>
+                                        <h2 className="text-4xl md:text-5xl font-black text-gray-900 border-b-[6px] border-[#C0004D]/10 pb-4 tracking-tight">가장 인상 깊었던 현장/기술 및 시사점</h2>
+                                    </div>
+                                    
+                                    <div className="bg-white rounded-[4rem] p-16 shadow-xl border border-gray-100">
+                                        <p className="text-3xl font-black mb-16 text-gray-800 italic border-l-[10px] border-gray-100 pl-10 leading-relaxed">
+                                            "중국은 이미 단순 제조를 넘어, 자신들만의 게임의 룰(생태계)을 만들고 있습니다."
+                                        </p>
+                                        
+                                        <div className="grid grid-cols-1 gap-16">
+                                            <div className="group">
+                                                <div className="bg-gray-900 text-white px-10 py-8 rounded-t-[3rem] flex justify-between items-center">
+                                                    <h3 className="text-3xl font-black">A. BYD: 압도적 수직계열화와 속도</h3>
+                                                    <span className="bg-[#C0004D] px-6 py-2 rounded-xl text-sm font-black tracking-widest uppercase">Cost King</span>
+                                                </div>
+                                                <div className="p-12 bg-gray-50 rounded-b-[3rem] space-y-10">
+                                                    <div className="flex flex-wrap gap-4">
+                                                        {["수직계열화 (90% 자작)", "칼날 배터리", "빠른 피드백 루프"].map(k => (
+                                                            <span key={k} className="px-6 py-3 bg-white text-[#C0004D] rounded-2xl font-black text-xl shadow-sm border border-red-50">{k}</span>
+                                                        ))}
+                                                    </div>
+                                                    <div className="space-y-6">
+                                                        <div className="bg-white p-8 rounded-[2rem] shadow-md border-l-[10px] border-[#C0004D]">
+                                                            <p className="text-gray-700 text-2xl font-bold leading-relaxed mb-4">"BYD는 전기차 생산부터 배터리, 반도체 설계, 차량 조립에 이르기까지 수직 계열화를 이뤄낸 기업으로, 이를 통해 동종 업계 대비 20% 이상의 비용 우위를 확보하고 있었습니다."</p>
+                                                            <p className="text-right text-base font-black text-gray-400">— VSDisplay개발리더</p>
+                                                        </div>
+                                                        <div className="bg-white p-8 rounded-[2rem] shadow-md border-l-[10px] border-[#C0004D]">
+                                                            <p className="text-gray-700 text-2xl font-bold leading-relaxed mb-4">"유리와 타이어 외에는 자체 기술이라고 언급했고... 핵심 부품 내재화에 심혈을 기울이는 것으로 보입니다. BYD의 R&D는 핵심부품의 수직계열화 및 내재화가 강점입니다."</p>
+                                                            <p className="text-right text-base font-black text-gray-400">— MS TV개발담당</p>
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                            <div className="bg-gray-100 p-12 rounded-[3rem] text-center border-2 border-dashed border-gray-300">
+                                                <p className="text-gray-400 text-xl font-black uppercase tracking-widest">More Insights available in full report PDF</p>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </section>
+
+                                {/* Action Plan Summary */}
+                                <section>
+                                    <div className="flex items-center mb-16">
+                                        <span className="w-16 h-16 bg-[#C0004D] text-white rounded-[1.5rem] flex items-center justify-center font-black text-3xl mr-8 shadow-xl">2</span>
+                                        <h2 className="text-4xl md:text-5xl font-black text-gray-900 border-b-[6px] border-[#C0004D]/10 pb-4 tracking-tight">향후 1년 동안의 실행 계획 (Action Plan)</h2>
+                                    </div>
+                                    
+                                    <div className="grid grid-cols-1 gap-12">
+                                        <div className="bg-white rounded-[4rem] overflow-hidden shadow-2xl flex flex-col md:flex-row border border-gray-100">
+                                            <div className="md:w-1/3 bg-gray-50 p-16 flex flex-col justify-center items-center text-center border-r border-gray-100">
+                                                <p className="text-[#C0004D] text-xl font-black italic mb-4 uppercase tracking-[0.2em]">Speed & Cost</p>
+                                                <h4 className="text-4xl font-black text-gray-900 leading-tight">제조 및 원가<br/>경쟁력 한계 돌파</h4>
+                                            </div>
+                                            <div className="md:w-2/3 p-16 space-y-10">
+                                                <div className="flex gap-8">
+                                                    <div className="w-10 h-10 bg-[#C0004D] rounded-full flex-shrink-0 flex items-center justify-center text-white text-lg font-black mt-1 shadow-lg">✓</div>
+                                                    <div>
+                                                        <p className="text-gray-800 text-2xl font-bold leading-relaxed">"창원의 스크롤 초격차 라인을 26년 말까지 가공, 조립라인 인원을 추가 50% 절감 목표로 개선하겠습니다."</p>
+                                                        <p className="text-sm font-black text-gray-300 mt-4">— HS 부품솔루션생산담당</p>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </section>
+
+                                {/* Tips */}
+                                <section className="pb-24">
+                                    <div className="bg-gradient-to-br from-[#1a1a1a] to-[#2d2d2d] rounded-[5rem] p-20 text-white relative overflow-hidden shadow-2xl">
+                                        <div className="relative z-10">
+                                            <div className="flex items-center gap-8 mb-16">
+                                                <Icon name="lightbulb" size={64} className="text-amber-400 fill-amber-400/10" />
+                                                <h2 className="text-5xl font-black">💡 2026 참가자를 위한 Tip</h2>
+                                            </div>
+                                            <div className="grid grid-cols-1 md:grid-cols-3 gap-16">
+                                                <div className="space-y-6">
+                                                    <h4 className="text-amber-400 text-3xl font-black">설비보다 '시스템'</h4>
+                                                    <p className="text-gray-300 text-2xl leading-relaxed font-medium">이들의 보이지 않는 관리 데이터 체계를 중점적으로 들여다보세요.</p>
+                                                </div>
+                                                <div className="space-y-6">
+                                                    <h4 className="text-amber-400 text-3xl font-black">리더들의 '자신감'</h4>
+                                                    <p className="text-gray-300 text-2xl leading-relaxed font-medium">로열티가 어디서 나오는지(기술 vs 비전) 확인해 보시기 바랍니다.</p>
+                                                </div>
+                                                <div className="space-y-6">
+                                                    <h4 className="text-amber-400 text-3xl font-black">우리의 '대체재'</h4>
+                                                    <p className="text-gray-300 text-2xl leading-relaxed font-medium">"우리가 없어도 저들의 생태계가 행복할까?"라는 질문을 던지세요.</p>
+                                                </div>
+                                            </div>
+                                        </div>
+                                        <div className="absolute -right-32 -bottom-32 w-96 h-96 bg-[#C0004D]/10 rounded-full blur-[100px]"></div>
+                                    </div>
+                                </section>
+                            </div>
+                        )}
+
+                        {activeTab === 'tab3' && (
+                            /* Tab 3 Contents: Weather & Preparation */
+                            <div className="animate-slide-down space-y-16">
+                                {/* Weather Section */}
+                                <section>
+                                    <div className="flex items-center gap-5 mb-10">
+                                        <Icon name="cloud-sun" size={40} className="text-[#C0004D]" />
+                                        <h2 className="text-4xl font-black text-gray-900 tracking-tight">심천 날씨 및 복장 가이드 (3/11~13)</h2>
+                                    </div>
+                                    
+                                    <div className="grid gap-6 md:grid-cols-3">
+                                        {/* Day 1 */}
+                                        <div className="bg-white p-8 rounded-[2.5rem] shadow-xl border-l-[12px] border-[#C0004D]">
+                                            <div className="text-xl font-bold text-gray-400 mb-2">3/11(수)</div>
+                                            <div className="text-4xl font-black mb-4 text-gray-900">13°C / 20°C</div>
+                                            <div className="flex items-center gap-3 mb-6 text-gray-600 font-bold text-xl">
+                                                <Icon name="umbrella" size={24} className="text-blue-500" />
+                                                흐리고 가끔 비
+                                            </div>
+                                            <div className="pt-6 border-t border-gray-100">
+                                                <div className="text-xs font-black text-gray-400 mb-2 uppercase tracking-widest">추천 복장</div>
+                                                <div className="text-xl font-bold leading-snug text-gray-800">춘추복 정장 + 가벼운 트렌치코트/외투</div>
+                                            </div>
+                                        </div>
+                                        {/* Day 2 */}
+                                        <div className="bg-white p-8 rounded-[2.5rem] shadow-xl border-l-[12px] border-[#C0004D]">
+                                            <div className="text-xl font-bold text-gray-400 mb-2">3/12(목)</div>
+                                            <div className="text-4xl font-black mb-4 text-gray-900">13°C / 23°C</div>
+                                            <div className="flex items-center gap-3 mb-6 text-gray-600 font-bold text-xl">
+                                                <Icon name="cloud" size={24} className="text-gray-400" />
+                                                흐림 후 갬
+                                            </div>
+                                            <div className="pt-6 border-t border-gray-100">
+                                                <div className="text-xs font-black text-gray-400 mb-2 uppercase tracking-widest">추천 복장</div>
+                                                <div className="text-xl font-bold leading-snug text-gray-800">정장 (실내 에어컨 대비 니트 권장)</div>
+                                            </div>
+                                        </div>
+                                        {/* Day 3 */}
+                                        <div className="bg-white p-8 rounded-[2.5rem] shadow-xl border-l-[12px] border-[#C0004D]">
+                                            <div className="text-xl font-bold text-gray-400 mb-2">3/13(금)</div>
+                                            <div className="text-4xl font-black mb-4 text-gray-900">14°C / 22°C</div>
+                                            <div className="flex items-center gap-3 mb-6 text-gray-600 font-bold text-xl">
+                                                <Icon name="sun" size={24} className="text-amber-500" />
+                                                맑음 / 흐림 반복
+                                            </div>
+                                            <div className="pt-6 border-t border-gray-100">
+                                                <div className="text-xs font-black text-gray-400 mb-2 uppercase tracking-widest">추천 복장</div>
+                                                <div className="text-xl font-bold leading-snug text-gray-800">활동성 좋은 비즈니스 캐주얼</div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    
+                                    <div className="mt-8 bg-amber-50 border-2 border-amber-100 p-8 rounded-[2.5rem] flex gap-5 items-start">
+                                        <Icon name="info" size={32} className="text-amber-500 shrink-0" />
+                                        <p className="text-amber-900 text-2xl font-bold leading-relaxed">
+                                            심천은 실내 에어컨 가동이 강한 편이므로, 얇은 겉옷을 항상 지참하십시오. 휴대용 우산은 필수입니다.
+                                        </p>
+                                    </div>
+                                </section>
+
+                                {/* Etiquette Section */}
+                                <section>
+                                    <div className="flex items-center gap-5 mb-10">
+                                        <Icon name="users" size={40} className="text-[#C0004D]" />
+                                        <h2 className="text-4xl font-black text-gray-900 tracking-tight">비즈니스 에티켓 핵심 정리</h2>
+                                    </div>
+
+                                    <div className="grid gap-8">
+                                        <div className="bg-white p-10 rounded-[3rem] shadow-xl border border-gray-50">
+                                            <h3 className="text-2xl font-black mb-8 flex items-center gap-4 text-[#C0004D]">
+                                                <Icon name="message-square" size={32} /> 1. 미팅 및 커뮤니케이션
+                                            </h3>
+                                            <ul className="space-y-6 text-2xl font-medium">
+                                                <li className="flex gap-4">
+                                                    <span className="font-black text-[#C0004D] tracking-tighter shrink-0">•</span>
+                                                    <span><strong>호칭:</strong> 성(姓) 뒤에 직함을 붙입니다. 첫 만남에는 <strong>'닌하오(您好)'</strong>를 사용하십시오.</span>
+                                                </li>
+                                                <li className="flex gap-4">
+                                                    <span className="font-black text-[#C0004D] tracking-tighter shrink-0">•</span>
+                                                    <span><strong>명함 예절:</strong> 반드시 양손으로 주고받으며, 테이블 위에 올려두어 이름을 수시로 참고하십시오.</span>
+                                                </li>
+                                                <li className="flex gap-4">
+                                                    <span className="font-black text-[#C0004D] tracking-tighter shrink-0">•</span>
+                                                    <span><strong>완곡한 표현:</strong> "고려해보겠다"는 거절일 확률이 높으므로 즉답을 강요하지 않는 여유가 필요합니다.</span>
+                                                </li>
+                                            </ul>
+                                        </div>
+
+                                        <div className="bg-white p-10 rounded-[3rem] shadow-xl border border-gray-50">
+                                            <h3 className="text-2xl font-black mb-8 flex items-center gap-4 text-[#C0004D]">
+                                                <Icon name="coffee" size={32} /> 2. 식사 및 연회 매너
+                                            </h3>
+                                            <ul className="space-y-6 text-2xl font-medium">
+                                                <li className="flex gap-4">
+                                                    <span className="font-black text-[#C0004D] tracking-tighter shrink-0">•</span>
+                                                    <span><strong>원형 테이블:</strong> 음식은 주빈(주인공)부터 덜며, 시계 방향으로 돌립니다.</span>
+                                                </li>
+                                                <li className="flex gap-4">
+                                                    <span className="font-black text-[#C0004D] tracking-tighter shrink-0">•</span>
+                                                    <span><strong>건배 문화:</strong> 술을 못 하실 경우 미리 차(茶)로 대신함을 밝히고, 잔을 상대보다 낮게 위치시키십시오.</span>
+                                                </li>
+                                                <li className="flex gap-4">
+                                                    <span className="font-black text-[#C0004D] tracking-tighter shrink-0">•</span>
+                                                    <span><strong>잔 비우기:</strong> 최근 '광판행동' 캠페인으로 음식을 남기지 않고 다 드셔도 예의에 어긋나지 않습니다.</span>
+                                                </li>
+                                            </ul>
+                                        </div>
+                                    </div>
+                                </section>
+
+                                {/* Phrases Section */}
+                                <section>
+                                    <div className="flex items-center justify-between mb-10">
+                                        <div className="flex items-center gap-5">
+                                            <Icon name="languages" size={40} className="text-[#C0004D]" />
+                                            <h2 className="text-4xl font-black text-gray-900 tracking-tight">주요 비즈니스 중국어 표현</h2>
+                                        </div>
+                                    </div>
+
+                                    <div className="bg-white rounded-[3rem] overflow-hidden shadow-2xl border border-gray-100">
+                                        <div className="overflow-x-auto">
+                                            <table className="w-full text-left border-collapse min-w-[600px]">
+                                                <thead>
+                                                    <tr className="bg-gray-50 text-gray-500 text-sm font-black uppercase tracking-[0.2em]">
+                                                        <th className="px-10 py-6 border-b">의미</th>
+                                                        <th className="px-10 py-6 border-b">중국어 표기</th>
+                                                        <th className="px-10 py-6 border-b">발음 가이드</th>
+                                                    </tr>
+                                                </thead>
+                                                <tbody className="text-2xl font-bold">
+                                                    <tr className="hover:bg-gray-50 transition-colors border-b border-gray-50">
+                                                        <td className="px-10 py-8">안녕하십니까 (격식)</td>
+                                                        <td className="px-10 py-8 font-serif text-3xl">您好</td>
+                                                        <td className="px-10 py-8"><span className="bg-[#C0004D]/10 text-[#C0004D] px-6 py-2 rounded-2xl">닌 하오</span></td>
+                                                    </tr>
+                                                    <tr className="hover:bg-gray-50 transition-colors border-b border-gray-50">
+                                                        <td className="px-10 py-8">만나서 반갑습니다</td>
+                                                        <td className="px-10 py-8 font-serif text-3xl">很高兴认识您</td>
+                                                        <td className="px-10 py-8"><span className="bg-[#C0004D]/10 text-[#C0004D] px-6 py-2 rounded-2xl">헌 가오씽 런쓰 닌</span></td>
+                                                    </tr>
+                                                    <tr className="hover:bg-gray-50 transition-colors border-b border-gray-50">
+                                                        <td className="px-10 py-8">제 명함입니다</td>
+                                                        <td className="px-10 py-8 font-serif text-3xl">这是我的名片</td>
+                                                        <td className="px-10 py-8"><span className="bg-[#C0004D]/10 text-[#C0004D] px-6 py-2 rounded-2xl">저 쓰 워더 밍피엔</span></td>
+                                                    </tr>
+                                                    <tr className="hover:bg-gray-50 transition-colors border-b border-gray-50">
+                                                        <td className="px-10 py-8">건배!</td>
+                                                        <td className="px-10 py-8 font-serif text-3xl text-[#C0004D]">干杯！</td>
+                                                        <td className="px-10 py-8"><span className="bg-[#C0004D] text-white px-6 py-2 rounded-2xl shadow-md">깐뻬이!</span></td>
+                                                    </tr>
+                                                    <tr className="hover:bg-gray-50 transition-colors">
+                                                        <td className="px-10 py-8">살펴 가십시오</td>
+                                                        <td className="px-10 py-8 font-serif text-3xl">慢走</td>
+                                                        <td className="px-10 py-8"><span className="bg-[#C0004D]/10 text-[#C0004D] px-6 py-2 rounded-2xl">만 저우</span></td>
+                                                    </tr>
+                                                </tbody>
+                                            </table>
+                                        </div>
+                                    </div>
+                                </section>
+
+                                {/* Digital Tools Section */}
+                                <section>
+                                    <div className="flex items-center gap-5 mb-10">
+                                        <Icon name="smartphone" size={40} className="text-[#C0004D]" />
+                                        <h2 className="text-4xl font-black text-gray-900 tracking-tight">필수 디지털 인프라 준비</h2>
+                                    </div>
+
+                                    <div className="grid md:grid-cols-2 gap-8">
+                                        <div className="p-10 rounded-[3rem] bg-white shadow-xl border-t-8 border-gray-200">
+                                            <h4 className="text-2xl font-black mb-4 text-gray-900 flex items-center gap-3">
+                                                <Icon name="credit-card" size={28} className="text-[#C0004D]" /> 결제: Alipay / WeChat
+                                            </h4>
+                                            <p className="text-2xl font-medium text-gray-600 leading-snug">현금 결제 사실상 불가. 한국 신용카드를 앱에 사전 등록 필수.</p>
+                                        </div>
+                                        <div className="p-10 rounded-[3rem] bg-white shadow-xl border-t-8 border-gray-200">
+                                            <h4 className="text-2xl font-black mb-4 text-gray-900 flex items-center gap-3">
+                                                <Icon name="car" size={28} className="text-[#C0004D]" /> 이동: Didi (디디추씽)
+                                            </h4>
+                                            <p className="text-2xl font-medium text-gray-600 leading-snug">길거리 택시 잡기 매우 어려움. 호출 전용 앱 필수 사용.</p>
+                                        </div>
+                                        <div className="p-10 rounded-[3rem] bg-white shadow-xl border-t-8 border-gray-200">
+                                            <h4 className="text-2xl font-black mb-4 text-gray-900 flex items-center gap-3">
+                                                <Icon name="map" size={28} className="text-[#C0004D]" /> 지도: Amap / Baidu
+                                            </h4>
+                                            <p className="text-2xl font-medium text-gray-600 leading-snug">구글 지도 정확도 매우 낮음. 현지 전용 지도 앱 사용 권장.</p>
+                                        </div>
+                                        <div className="p-10 rounded-[3rem] bg-white shadow-xl border-t-8 border-gray-200">
+                                            <h4 className="text-2xl font-black mb-4 text-gray-900 flex items-center gap-3">
+                                                <Icon name="wifi" size={28} className="text-[#C0004D]" /> 통신: 한국 통신사 로밍
+                                            </h4>
+                                            <p className="text-2xl font-medium text-gray-600 leading-snug">VPN 없이 카카오톡/유튜브 접속 가능하여 업무 효율에 유리함.</p>
+                                        </div>
+                                    </div>
+                                </section>
+                            </div>
+                        )}
+                    </main>
+
+                    {/* Footer - Updated Rights Info */}
+                    <footer className="bg-white border-t border-gray-200 py-20 mt-20">
+                        <div className="max-w-5xl mx-auto px-10 text-center">
+                            <div className="w-16 h-16 bg-[#C0004D]/10 rounded-[1.5rem] flex items-center justify-center text-[#C0004D] font-black text-2xl mx-auto mb-8 shadow-inner">LG</div>
+                            <p className="text-gray-400 text-2xl font-black">© 2026 LG Electronics Learning Center. All rights reserved.</p>
+                            <div className="mt-12 flex justify-center gap-8">
+                                <span className="text-sm px-6 py-2 bg-gray-100 text-gray-500 rounded-full font-black tracking-[0.3em] uppercase">Confidential - 대외비</span>
+                                <span className="text-sm px-6 py-2 bg-gray-100 text-gray-500 rounded-full font-black tracking-[0.3em] uppercase">Executive Only</span>
+                            </div>
+                        </div>
+                    </footer>
+
+                    {/* Bottom Navigation */}
+                    <nav className="fixed bottom-0 left-0 right-0 bg-white/95 backdrop-blur-2xl border-t-2 border-gray-100 flex justify-around py-8 px-8 z-50 h-32 shadow-[0_-30px_60px_rgba(0,0,0,0.1)]">
+                        <button 
+                            onClick={() => setActiveTab('tab1')}
+                            className={`flex flex-col items-center gap-3 group flex-1 transition-all ${activeTab === 'tab1' ? 'text-[#C0004D]' : 'text-gray-400'}`}
+                        >
+                            <Icon name="clipboard-list" size={36} />
+                            <span className="text-sm font-black uppercase tracking-widest">Guide</span>
+                        </button>
+                        <button 
+                            onClick={() => setActiveTab('tab2')}
+                            className={`flex flex-col items-center gap-3 group flex-1 transition-all ${activeTab === 'tab2' ? 'text-[#C0004D]' : 'text-gray-400'}`}
+                        >
+                            <Icon name="award" size={36} />
+                            <span className="text-sm font-black uppercase tracking-widest">Insights</span>
+                        </button>
+                        <button 
+                            onClick={() => setActiveTab('tab3')}
+                            className={`flex flex-col items-center gap-3 group flex-1 transition-all ${activeTab === 'tab3' ? 'text-[#C0004D]' : 'text-gray-400'}`}
+                        >
+                            <Icon name="cloud-sun" size={36} />
+                            <span className="text-sm font-black uppercase tracking-widest">Weather</span>
+                        </button>
+                    </nav>
+
+                    {/* Menu Overlay */}
+                    {isMenuOpen && (
+                        <div className="fixed inset-0 bg-black/70 backdrop-blur-xl z-[100] flex justify-end animate-slide-down" onClick={() => setIsMenuOpen(false)}>
+                            <div className="w-full max-w-md bg-white h-full p-16 shadow-2xl" onClick={e => e.stopPropagation()}>
+                                <div className="flex justify-between items-center mb-24">
+                                    <span className="font-black text-gray-300 text-sm tracking-[0.4em] uppercase">System Menu</span>
+                                    <button onClick={() => setIsMenuOpen(false)} className="p-4 hover:bg-gray-100 rounded-full transition-colors">
+                                        <Icon name="x" size={48} className="text-gray-900" />
+                                    </button>
+                                </div>
+                                <div className="space-y-12">
+                                    {['나의 프로필', '스터디 상세 일정', '탐방 가이드북 PDF', '긴급 비상 연락망'].map((item, i) => (
+                                        <button key={item} className={`block w-full text-left font-black text-4xl hover:text-[#C0004D] transition-colors pb-8 border-b-2 ${i === 3 ? 'text-[#C0004D] border-[#C0004D]/10' : 'text-gray-900 border-gray-50'}`}>
+                                            {item}
+                                        </button>
+                                    ))}
+                                    <div className="pt-32">
+                                        <p className="text-xs font-black text-gray-200 uppercase tracking-[0.5em]">Premium Version 2026.1</p>
+                                        <p className="text-base font-black mt-6 italic text-gray-400 leading-relaxed">© 2026 LG Electronics Learning Center.<br/>Field Study Program</p>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    )}
+                </div>
+            );
+        };
+
+        const root = ReactDOM.createRoot(document.getElementById('root'));
+        root.render(<App />);
+    </script>
+</body>
+</html>
